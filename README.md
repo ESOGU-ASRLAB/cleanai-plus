@@ -1,5 +1,6 @@
 # CleanAI+
 
+[![DOI](https://img.shields.io/badge/DOI-10.3390%2Fapp0004759735-005A9C)](https://doi.org/10.3390/app0004759735)
 [![Applied Sciences](https://img.shields.io/badge/Applied_Sciences-17%281%29%20%C2%B7%20245-164E63)](https://www.mdpi.com/2076-3417/17/1/245)
 [![Open access PDF](https://img.shields.io/badge/Open_Access-PDF-087F5B)](https://www.mdpi.com/2076-3417/17/1/245/pdf)
 [![Cite this work](https://img.shields.io/badge/Cite-BibTeX-475569)](#citation)
@@ -132,7 +133,7 @@ Workspace routes also group operations under `datasets`, `preprocessing`, `execu
 
 If you use CleanAI+ in your research, please cite the accompanying article:
 
-> Osman Çağlar, Uğur Yayan, and Ahmet Yazıcı. **CleanAI+: A Green AI Platform for Structured Pruning, Hybrid Pruning–Quantization, and Sustainable Deep Learning Evaluation.** *Applied Sciences*, 17(1), Article 245.
+> Osman Çağlar, Uğur Yayan, and Ahmet Yazıcı (2027). **CleanAI+: A Green AI Platform for Structured Pruning, Hybrid Pruning–Quantization, and Sustainable Deep Learning Evaluation.** *Applied Sciences*, 17(1), Article 245. [https://doi.org/10.3390/app0004759735](https://doi.org/10.3390/app0004759735)
 
 [Read the article](https://www.mdpi.com/2076-3417/17/1/245) · [Download the PDF](https://www.mdpi.com/2076-3417/17/1/245/pdf) · [Citation metadata](CITATION.cff)
 
@@ -141,6 +142,8 @@ If you use CleanAI+ in your research, please cite the accompanying article:
   author  = {Çağlar, Osman and Yayan, Uğur and Yazıcı, Ahmet},
   title   = {{CleanAI+}: A Green {AI} Platform for Structured Pruning, Hybrid Pruning–Quantization, and Sustainable Deep Learning Evaluation},
   journal = {Applied Sciences},
+  year    = {2027},
+  doi     = {10.3390/app0004759735},
   volume  = {17},
   number  = {1},
   pages   = {245},
