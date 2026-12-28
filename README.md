@@ -1,242 +1,154 @@
 # CleanAI+
 
-**CleanAI+**, PyTorch modellerinizi analiz etmek, optimize etmek ve raporlamak için geliştirilmiş bir yapay zeka model yönetim platformudur. FARM Stack (FastAPI + React + MongoDB) mimarisi üzerine inşa edilmiştir.
+[![Applied Sciences](https://img.shields.io/badge/Applied_Sciences-17%281%29%20%C2%B7%20245-164E63)](https://www.mdpi.com/2076-3417/17/1/245)
+[![Open access PDF](https://img.shields.io/badge/Open_Access-PDF-087F5B)](https://www.mdpi.com/2076-3417/17/1/245/pdf)
+[![Cite this work](https://img.shields.io/badge/Cite-BibTeX-475569)](#citation)
 
-## ✨ Özellikler
+**CleanAI+** is a web application for comparing PyTorch image classifiers before and after compression. Run a baseline, prune or quantize a model, and compare accuracy, model size, computation, and estimated energy use in one workspace.
 
-- **Model Çalıştırma & Değerlendirme** — Dataset üzerinde inference çalıştır, confusion matrix, precision/recall/F1, per-class accuracy gibi metrikleri hesapla
-- **Budama & Optimizasyon** — 12 farklı pruning stratejisi ile model boyutunu küçült (magnitude, taylor, activation, neuron coverage, WANDA, LAMP, FPGM, bn_scale, random)
-- **Veri Seti Yönetimi** — CIFAR-10, ImageNet, özel pickle ve klasör formatlarını destekler
-- **Önişleme Pipeline'ları** — Görsel sürükle-bırak builder veya Python kod editörü ile dönüşüm pipeline'ı oluştur
-- **PDF Raporları** — Confusion matrix, metrikler ve karbon emisyon tahmini içeren otomatik rapor üretimi
-- **Ağ Görselleştirme** — Model mimarisini katman katman görselleştir, 3D görünüm ve ONNX dönüşümü
-- **Herkese Açık Workspace'ler** — Workspace'leri paylaş, arama yaparak diğer kullanlaıcıların çalışmalarını incele
+[Quick start](#quick-start) · [First experiment](#first-experiment) · [Configuration](#configuration) · [API](#api) · [Citation](#citation)
 
-## 🏗️ Teknolojiler
+## What you can compare
 
-| Katman | Teknoloji |
-|---|---|
-| Backend | FastAPI, Python 3.8+, Motor (async MongoDB), Beanie ODM |
-| Frontend | React 18, React Router v6, Tailwind CSS, Vite |
-| Veritabanı | MongoDB |
-| ML | PyTorch, torchvision, scikit-learn |
-| Raporlama | ReportLab (PDF üretimi) |
-| Auth | JWT (python-jose), bcrypt |
+| Question | Tools and outputs |
+| --- | --- |
+| Which classes are affected by compression? | Confusion matrices, per-class accuracy, precision, recall, and F1 scores |
+| Which channels can be removed? | Structured pruning with magnitude, Taylor, activation, neuron coverage, and WANDA-inspired criteria, among others |
+| How does lower precision affect the model? | Post-training quantization and hybrid workflows that apply quantization after pruning |
+| Does a smaller model use less energy? | Parameter counts, FLOPs, serialized model size, runtime, and CodeCarbon estimates of energy consumption and CO₂e emissions |
+| How can I share a run? | PDF reports, workspace exports, and searchable public workspaces |
 
-## 📁 Proje Yapısı
+Energy and emissions values are **software estimates**, not direct wall-power measurements. Compare runs on the same hardware with the same inputs, batch size, and measurement boundaries.
 
-```
-cleanai-plus/
-├── backend/
-│   ├── main.py                   # FastAPI uygulaması giriş noktası
-│   ├── requirements.txt
-│   └── app/
-│       ├── config.py             # Yapılandırma (dotenv)
-│       ├── dependencies.py       # Auth dependency injection
-│       ├── database/             # MongoDB bağlantı yönetimi
-│       ├── models/               # Pydantic/Beanie veri modelleri
-│       │   ├── auth/             # Kullanıcı modelleri
-│       │   ├── workspace/        # Workspace, yürütme, optimizasyon
-│       │   └── dataset/          # Dataset modelleri
-│       ├── routers/              # API endpoint tanımları
-│       │   ├── auth/             # Kayıt, giriş, email doğrulama
-│       │   ├── workspace/        # Workspace CRUD & işlemleri
-│       │   ├── dataset/          # Dataset yönetimi
-│       │   ├── ai_model.py       # Model yönetimi
-│       │   ├── code_assist.py    # AI kod asistanı
-│       │   └── users.py          # Kullanıcı profili
-│       ├── services/             # İş mantığı katmanı
-│       │   ├── workspace/
-│       │   │   ├── execution_service.py    # Model inference & metrikler
-│       │   │   ├── optimization_service.py # Budama & optimizasyon
-│       │   │   └── preprocessing_service.py
-│       │   ├── report_service.py           # PDF rapor üretimi
-│       │   └── email_service.py
-│       └── utils/
-│           ├── security.py       # JWT & şifreleme yardımcıları
-│           └── cifar10_resnet_transforms.py
-│
-├── frontend/
-│   └── src/
-│       ├── pages/                # Sayfa bileşenleri
-│       │   ├── LandingPage.jsx   # Ana sayfa (public workspace arama dahil)
-│       │   ├── DashboardPage.jsx
-│       │   ├── WorkspaceDetailPage.jsx  # Workspace & tab yönetimi
-│       │   ├── NewWorkspacePage.jsx
-│       │   ├── NewDatasetPage.jsx
-│       │   ├── NewModelPage.jsx
-│       │   └── Model3DPage.jsx   # 3D model görselleştirme
-│       ├── components/
-│       │   ├── workspace/
-│       │   │   ├── PreprocessingTab.jsx   # Sürükle-bırak & kod editörü
-│       │   │   ├── ExecutionTab.jsx       # Inference çalıştırma & raporlar
-│       │   │   ├── NetworkOptimizationTab.jsx
-│       │   │   └── NetworkVisualizationTab.jsx
-│       │   ├── layout/           # Navbar, AuthLayout
-│       │   ├── common/           # Button, Modal, CodeEditor vb.
-│       │   └── profile/
-│       ├── context/              # Auth, Toast, Alert context'leri
-│       └── services/             # API istemci katmanı
-│
-├── docker-compose.yml
-├── start.ps1                     # Windows tek-komut başlatıcı
-├── start-local.ps1               # Yerel geliştirme başlatıcı
-└── start.sh                      # Linux/Mac başlatıcı
-```
+## Quick start
 
-## 🛠️ Kurulum
+For local development, use Python 3.11, Node.js 22.12+ with npm, and a running MongoDB instance. The backend installs PyTorch and model conversion tools, so the first installation can take time. Check wheel availability for your operating system and accelerator.
 
-### Gereksinimler
+### 1. Clone and configure
 
-- Python 3.8+
-- Node.js 18+
-- MongoDB (yerel veya MongoDB Atlas)
-
-### Hızlı Başlangıç
-
-**1. Repository'yi klonla:**
 ```bash
-git clone https://github.com/your-org/cleanai-plus.git
+git clone https://github.com/ESOGU-ASRLAB/cleanai-plus.git
 cd cleanai-plus
 ```
 
-**2. Environment dosyasını hazırla:**
-```bash
-# Windows
-copy backend\.env.example backend\.env
+Copy [backend/.env.example](backend/.env.example) to `backend/.env` unless you already have one. Set a unique `SECRET_KEY` and configure SMTP for account verification. See [Configuration](#configuration) for details.
 
-# Linux/Mac
-cp backend/.env.example backend/.env
-```
+### 2. Start the API
 
-**3. `.env` dosyasını düzenle:**
-```env
-MONGODB_URL=mongodb://localhost:27017
-DATABASE_NAME=cleanai_plus
-SECRET_KEY=your-secret-key-here
-SMTP_SERVER=smtp.gmail.com
-SMTP_PORT=587
-SENDER_EMAIL=your@email.com
-SENDER_PASSWORD=your-app-password
-FRONTEND_URL=http://localhost:5173
-```
-
-**4. Uygulamayı başlat:**
-
-```powershell
-# Windows PowerShell
-.\start-local.ps1
-```
-
-```bash
-# Linux/Mac
-chmod +x start.sh && ./start.sh
-```
-
-```bash
-# NPM ile (cross-platform)
-npm install && npm run dev
-```
-
-Başlatma scripti otomatik olarak:
-- ✅ Eksik Python bağımlılıklarını yükler
-- ✅ Backend'i başlatır → http://localhost:8000
-- ✅ Frontend'i başlatır → http://localhost:5173
-
-### Docker ile Kurulum
-
-```bash
-# Tüm servisleri başlat (MongoDB + Backend + Frontend)
-docker-compose up -d
-
-# Logları izle
-docker-compose logs -f
-
-# Durdur
-docker-compose down
-```
-
-### Manuel Kurulum
-
-#### Backend
+From the repository root:
 
 ```bash
 cd backend
 python -m venv venv
+```
 
-# Windows
-venv\Scripts\activate
-# Linux/Mac
-source venv/bin/activate
+Activate the environment with `source venv/bin/activate` on macOS/Linux or `.\venv\Scripts\Activate.ps1` in Windows PowerShell. Then run:
 
-pip install -r requirements.txt
+```bash
+python -m pip install -r requirements.txt
 python main.py
 ```
 
-Backend: http://localhost:8000  
-API Docs (Swagger): http://localhost:8000/docs
+Check the [health endpoint](http://localhost:8000/health) and open the [interactive API documentation](http://localhost:8000/docs).
 
-#### Frontend
+### 3. Start the web application
+
+In a second terminal, from the repository root:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Frontend: http://localhost:5173
+Open [localhost:5173](http://localhost:5173). To create a production frontend build, run `npm run build` in `frontend/`.
 
-## 🔑 Environment Değişkenleri
+<details>
+<summary>Launch scripts and Docker Compose</summary>
 
-| Değişken | Açıklama | Varsayılan |
-|---|---|---|
-| `MONGODB_URL` | MongoDB bağlantı adresi | `mongodb://localhost:27017` |
-| `DATABASE_NAME` | Veritabanı adı | `cleanai_plus` |
-| `SECRET_KEY` | JWT imzalama anahtarı | — |
-| `ALGORITHM` | JWT algoritması | `HS256` |
-| `ACCESS_TOKEN_EXPIRE_MINUTES` | Token geçerlilik süresi | `30` |
-| `SMTP_SERVER` | E-posta sunucusu | `smtp.gmail.com` |
-| `SMTP_PORT` | SMTP port | `587` |
-| `SENDER_EMAIL` | Gönderen e-posta adresi | — |
-| `SENDER_PASSWORD` | Uygulama şifresi | — |
-| `FRONTEND_URL` | E-postalardaki link için frontend URL | `http://localhost:5173` |
+After installing the dependencies, see [start.sh](start.sh) for macOS/Linux or [start-local.ps1](start-local.ps1) for Windows.
 
-## 🔥 API Endpoint'leri
+To run only MongoDB in Docker, start `docker compose up -d mongodb` from the repository root instead of installing MongoDB locally. Stop it with `docker compose stop mongodb`.
 
-| Prefix | Açıklama |
-|---|---|
-| `GET /health` | Sağlık kontrolü |
-| `POST /api/auth/register` | Kullanıcı kaydı |
-| `POST /api/auth/login` | Giriş (JWT token) |
-| `GET /api/users/me` | Profil bilgisi |
-| `GET /api/workspaces/public/search` | Herkese açık workspace arama |
-| `GET /api/workspaces/` | Kullanıcının workspace'leri |
-| `POST /api/workspaces/` | Yeni workspace oluştur |
-| `GET /api/workspaces/{id}/models/` | Workspace modelleri |
-| `POST /api/workspaces/{id}/executions/` | Yeni inference çalıştır |
-| `POST /api/workspaces/{id}/optimizations/` | Model budama başlat |
-| `GET /api/workspaces/{id}/preprocessing/` | Önişleme pipeline'ları |
-| `GET /api/workspaces/{id}/datasets/` | Workspace dataset'leri |
+The [Compose file](docker-compose.yml) also defines API and frontend services. The [frontend Dockerfile](frontend/Dockerfile) currently uses Node.js 18, which does not meet the Vite 7 requirement. Use the local frontend instructions above until the image is updated.
 
-Tam API dokümantasyonu: http://localhost:8000/docs
+</details>
 
-## 📦 Production Build
+## First experiment
 
-```bash
-# Frontend build
-cd frontend
-npm run build
+1. **Set up a workspace.** Register, verify your email, and associate a trusted PyTorch model with a labeled dataset. Supported inputs include CIFAR-10, ImageNet-style folders, and custom pickle datasets.
+2. **Match the training inputs.** Set image size, normalization, and transformations in the visual preprocessing editor or in Python. Check the class order before running inference.
+3. **Record a baseline.** Evaluate the original model. Inspect the confusion matrix and save the report for comparison.
+4. **Change one setting.** Start with one structured pruning criterion and a small pruning budget. Evaluate the compressed model on the same split. For a hybrid comparison, quantize the pruned model and evaluate again.
+5. **Compare and export.** Check whether reductions in parameters or FLOPs translate into lower runtime or energy use. Inspect the network visualization, then export the workspace or download a PDF report.
 
-# Backend (uvicorn ile)
-cd backend
-uvicorn main:app --host 0.0.0.0 --port 8000 --workers 4
+> **Trusted inputs only:** Python preprocessing code and serialized model or pickle files can execute code. Use trusted files in an isolated environment. Review workspace contents before making them public.
+
+## Configuration
+
+The API reads `backend/.env` when launched from the backend directory. Keep credentials out of version control.
+
+| Variable | Purpose | Default or action |
+| --- | --- | --- |
+| `MONGODB_URL` | MongoDB connection URI | `mongodb://localhost:27017` |
+| `DATABASE_NAME` | Database name | `cleanai_plus` |
+| `ENVIRONMENT` | Runtime environment | `development` |
+| `SECRET_KEY` | JWT signing key | Set a private, randomly generated value |
+| `ALGORITHM` | JWT signing algorithm | `HS256` |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Access token lifetime | `480` |
+| `SMTP_SERVER`, `SMTP_PORT` | Outgoing mail server | `smtp.gmail.com`, `587` |
+| `SENDER_EMAIL`, `SENDER_PASSWORD` | Mail account and application password | Configure for verification emails |
+| `FRONTEND_URL` | Base URL for links in emails | `http://localhost:5173` |
+
+## API
+
+See [Swagger UI](http://localhost:8000/docs) for request bodies, authentication, and response schemas. The following paths are relative to `http://localhost:8000`.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/health` | Check API availability |
+| POST | `/api/auth/register` | Create an account |
+| POST | `/api/auth/verify-email` | Verify an email address |
+| POST | `/api/auth/login` | Obtain an access token |
+| POST | `/api/workspaces/{workspace_id}/export` | Start a workspace export |
+| GET | `/api/workspaces/{workspace_id}/export/{task_id}/progress` | Check export progress |
+| GET | `/api/workspaces/{workspace_id}/export/{task_id}/download` | Download the completed export |
+
+Workspace routes also group operations under `datasets`, `preprocessing`, `executions`, `optimizations`, and `quantizations`.
+
+## Repository guide
+
+| Location | Contents |
+| --- | --- |
+| [backend/main.py](backend/main.py) | FastAPI entry point, database initialization, and route registration |
+| [backend/app/config.py](backend/app/config.py) | Environment settings and defaults |
+| [backend/app/routers](backend/app/routers) | Authentication, models, datasets, and workspace APIs |
+| [backend/app/services/workspace](backend/app/services/workspace) | Preprocessing, inference, pruning, quantization, and exports |
+| [frontend/src/pages](frontend/src/pages) | React application pages |
+| [frontend/src/components/workspace](frontend/src/components/workspace) | Workspace controls and visualizations |
+| [frontend/src/services](frontend/src/services) | API clients |
+
+## Citation
+
+If you use CleanAI+ in your research, please cite the accompanying article:
+
+> Osman Çağlar, Uğur Yayan, and Ahmet Yazıcı. **CleanAI+: A Green AI Platform for Structured Pruning, Hybrid Pruning–Quantization, and Sustainable Deep Learning Evaluation.** *Applied Sciences*, 17(1), Article 245.
+
+[Read the article](https://www.mdpi.com/2076-3417/17/1/245) · [Download the PDF](https://www.mdpi.com/2076-3417/17/1/245/pdf) · [Citation metadata](CITATION.cff)
+
+```bibtex
+@article{CaglarCleanAIPlus,
+  author  = {Çağlar, Osman and Yayan, Uğur and Yazıcı, Ahmet},
+  title   = {{CleanAI+}: A Green {AI} Platform for Structured Pruning, Hybrid Pruning–Quantization, and Sustainable Deep Learning Evaluation},
+  journal = {Applied Sciences},
+  volume  = {17},
+  number  = {1},
+  pages   = {245},
+  url     = {https://www.mdpi.com/2076-3417/17/1/245}
+}
 ```
 
-## 📄 Lisans
+## License
 
 MIT
-
----
-
-**CleanAI+** — FARM Stack ile geliştirilmiştir 🚀
 

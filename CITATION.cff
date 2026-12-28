@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use CleanAI+ in your research, please cite the accompanying article."
+title: CleanAI+
+type: software
+authors:
+  - name: CleanAI+ contributors
+repository-code: https://github.com/ESOGU-ASRLAB/cleanai-plus
+license: MIT
+preferred-citation:
+  type: article
+  title: "CleanAI+: A Green AI Platform for Structured Pruning, Hybrid Pruning–Quantization, and Sustainable Deep Learning Evaluation"
+  authors:
+    - family-names: Çağlar
+      given-names: Osman
+      orcid: "https://orcid.org/0009-0000-2837-0861"
+    - family-names: Yayan
+      given-names: Uğur
+      orcid: "https://orcid.org/0000-0003-1394-5209"
+    - family-names: Yazıcı
+      given-names: Ahmet
+      orcid: "https://orcid.org/0000-0001-5589-2032"
+  journal: Applied Sciences
+  volume: 17
+  issue: 1
+  start: 245
+  url: https://www.mdpi.com/2076-3417/17/1/245
